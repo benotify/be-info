@@ -3,413 +3,481 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 検索エンジンに載せない。Xのプロフィールなどから直接来てもらう想定 -->
+<title>ビギ情報 Discord ｜ 出勤・SOLD OUT・ランキングを通知で受け取る</title>
+<meta name="description" content="ビギの出勤予定・SOLD OUT・新人・ランキングを Discord の通知でお届けする非公式の情報サーバーです。無料・読むだけ。">
+<!-- 検索エンジンに載せない（X のプロフィールなどから直接案内する前提）。載せたいときはこの行を消す -->
 <meta name="robots" content="noindex, nofollow">
-<title>キャンセル・出勤変更をスマホに即通知｜Discord通知のご案内</title>
-<meta name="description" content="キャンセル発生や急遽出勤を、Discordのプッシュ通知でいち早くお届けします。登録無料。">
-<meta property="og:title" content="キャンセル・出勤変更をスマホに即通知">
-<meta property="og:description" content="Xを見張らなくても、キャンセルが出たらスマホが鳴る。Discordで無料登録。">
+<meta property="og:title" content="ビギ情報 Discord">
+<meta property="og:description" content="出勤・SOLD OUT・ランキングを Discord の通知で。無料・読むだけ。">
 <meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#e83e78">
 <style>
   :root {
-    --bg: #0f1115;
-    --surface: #181b22;
-    --surface-2: #20242d;
-    --line: #2b303b;
-    --text: #e9ebef;
-    --muted: #9aa1ad;
-    --accent: #5865f2;       /* Discordのブランドカラー */
-    --accent-hover: #4752c4;
-    --hot: #ff5a6e;          /* キャンセル発生の強調 */
-    --ok: #3ccf91;
+    --pink: #e83e78;
+    --pink-dark: #c92a62;
+    --pink-soft: #fde8ef;
+    --pink-bg: #fff6f9;
+    --ink: #3a2a30;
+    --muted: #7a6870;
+    --line: #f1d6e0;
+    --dc-bg: #313338;
+    --dc-text: #dbdee1;
+    --dc-muted: #949ba4;
     --radius: 14px;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    color: var(--ink);
+    background: var(--pink-bg);
     line-height: 1.75;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: inherit; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-  section { padding: 72px 0; border-top: 1px solid var(--line); }
-  h1, h2, h3 { line-height: 1.35; margin: 0; }
-  h2 { font-size: clamp(22px, 4.2vw, 30px); margin-bottom: 12px; }
-  .lead { color: var(--muted); margin: 0 0 36px; }
-  .eyebrow { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .08em; margin-bottom: 8px; }
+  a { color: var(--pink-dark); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 56px 0; }
+  h2 { font-size: 1.4rem; line-height: 1.4; margin: 0 0 8px; text-align: center; }
+  .lead { text-align: center; color: var(--muted); margin: 0 0 32px; }
 
-  /* ---------- ボタン ---------- */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
-    font-size: 17px; padding: 16px 28px; border-radius: 999px; border: 0; cursor: pointer;
-    box-shadow: 0 8px 24px rgba(88,101,242,.35);
-    transition: background .15s, transform .15s;
+  /* ---- CTA ---- */
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; max-width: 420px; margin: 0 auto;
+    padding: 16px 24px; border-radius: 999px;
+    background: var(--pink); color: #fff; text-decoration: none;
+    font-weight: 700; font-size: 1.1rem;
+    box-shadow: 0 6px 18px rgba(232, 62, 120, .35);
+    transition: transform .15s, background .15s;
   }
-  .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-  .btn svg { width: 22px; height: 22px; flex: none; }
-  .btn-ghost { background: transparent; border: 1px solid var(--line); box-shadow: none; color: var(--text); }
-  .btn-ghost:hover { background: var(--surface-2); }
-  .note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .cta:hover { background: var(--pink-dark); transform: translateY(-1px); }
+  .cta svg { width: 26px; height: 26px; flex: none; }
+  .cta-note { text-align: center; font-size: .82rem; color: var(--muted); margin: 10px 0 0; }
 
-  /* ---------- ヒーロー ---------- */
-  .hero { padding: 56px 0 72px; border-top: 0; }
-  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
-  .hero h1 { font-size: clamp(30px, 6vw, 48px); letter-spacing: .01em; }
-  .hero h1 em { font-style: normal; color: var(--hot); }
-  .hero p.sub { color: var(--muted); font-size: 17px; margin: 18px 0 28px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-  .badge { background: var(--surface-2); border: 1px solid var(--line); padding: 4px 12px; border-radius: 999px; font-size: 13px; color: var(--muted); }
-
-  /* スマホの通知の見本 */
-  .phone {
-    background: linear-gradient(160deg, #2a2f5a, #151827 60%);
-    border: 1px solid var(--line); border-radius: 36px; padding: 56px 16px 40px;
-    max-width: 340px; margin: 0 auto; position: relative;
-    box-shadow: 0 30px 60px rgba(0,0,0,.45);
+  /* ---- Hero ---- */
+  .hero {
+    background: linear-gradient(160deg, var(--pink) 0%, #f2729e 100%);
+    color: #fff; padding: 48px 0 56px; text-align: center;
   }
-  .phone::before { content: ""; position: absolute; top: 16px; left: 50%; width: 90px; height: 22px; transform: translateX(-50%); background: #000; border-radius: 999px; }
-  .clock { text-align: center; font-size: 52px; font-weight: 300; letter-spacing: .02em; margin-bottom: 20px; }
+  .nb { display: inline-block; }
+  .badge {
+    display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .05em;
+    border: 1px solid rgba(255,255,255,.7); border-radius: 999px; padding: 2px 12px; margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(1.7rem, 6.4vw, 2.4rem); line-height: 1.35; margin: 0 0 14px; }
+  .hero p { margin: 0 0 28px; opacity: .95; }
+  .hero .cta { background: #fff; color: var(--pink-dark); box-shadow: 0 6px 20px rgba(120, 20, 60, .25); }
+  .hero .cta:hover { background: #fff0f5; }
+  .hero .cta-note { color: rgba(255,255,255,.9); }
+  .points { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; padding: 0; list-style: none; }
+  .points li { background: rgba(255,255,255,.18); border-radius: 8px; padding: 4px 12px; font-size: .9rem; font-weight: 700; }
+
+  /* ---- Discord mock ---- */
+  .mock {
+    background: var(--dc-bg); color: var(--dc-text); border-radius: var(--radius);
+    padding: 16px; max-width: 520px; margin: 0 auto; text-align: left;
+    font-size: .92rem; box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  }
+  .mock-head { color: var(--dc-muted); font-size: .8rem; border-bottom: 1px solid #3f4147; padding-bottom: 8px; margin-bottom: 12px; }
+  .msg { display: flex; gap: 12px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--pink); flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .msg-name { font-weight: 700; color: #fff; }
+  .msg-name small { color: var(--dc-muted); font-weight: 400; margin-left: 6px; font-size: .75rem; }
+  .bot-tag { background: #5865f2; color: #fff; font-size: .62rem; border-radius: 3px; padding: 1px 4px; margin-left: 4px; vertical-align: 2px; }
+  .mention { background: rgba(88,101,242,.3); color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
+  .attach {
+    margin-top: 8px; border-radius: 8px; overflow: hidden; background: #fff; color: var(--ink); max-width: 340px; font-size: .78rem;
+  }
+  .attach-head { background: var(--pink); color: #fff; padding: 8px 12px; font-weight: 700; line-height: 1.3; }
+  .attach-head span { display: block; font-weight: 400; font-size: .7rem; opacity: .9; }
+  .attach-row { display: flex; gap: 12px; padding: 4px 12px; }
+  .attach-row:nth-child(odd) { background: var(--pink-soft); }
+  .attach-row b { color: var(--pink); width: 5.5em; }
   .push {
-    background: rgba(255,255,255,.12); backdrop-filter: blur(10px);
-    border-radius: 18px; padding: 12px 14px; font-size: 13px; line-height: 1.55; margin-bottom: 10px;
-    animation: drop .6s ease both;
+    max-width: 380px; margin: 0 auto 20px; background: rgba(255,255,255,.95); color: var(--ink);
+    border-radius: 16px; padding: 10px 14px; display: flex; gap: 10px; align-items: center; text-align: left;
+    box-shadow: 0 8px 24px rgba(120,20,60,.25); font-size: .85rem; line-height: 1.5;
   }
-  .push:nth-child(3) { animation-delay: .5s; }
-  .push:nth-child(4) { animation-delay: 1s; }
-  .push-head { display: flex; align-items: center; gap: 8px; color: #cfd3dc; font-size: 12px; margin-bottom: 4px; }
-  .push-icon { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; }
-  .push-icon svg { width: 13px; height: 13px; }
-  .push-head span:last-child { margin-left: auto; }
-  .push b { display: block; }
-  @keyframes drop { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+  .push-icon { width: 36px; height: 36px; border-radius: 9px; background: #5865f2; display: grid; place-items: center; flex: none; }
+  .push-icon svg { width: 22px; height: 22px; }
+  .push small { color: var(--muted); }
 
-  /* ---------- 悩み ---------- */
-  .pain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .pain div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; color: var(--muted); }
-  .pain div::before { content: "😢"; display: block; font-size: 24px; margin-bottom: 6px; }
-  .answer { margin-top: 28px; font-size: 19px; font-weight: 700; text-align: center; }
-  .answer span { color: var(--accent); }
+  /* ---- Timeline ---- */
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .timeline li {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; display: grid; grid-template-columns: 6.2em 1fr; gap: 12px; align-items: start;
+  }
+  .time { font-weight: 700; color: var(--pink); font-variant-numeric: tabular-nums; line-height: 1.5; }
+  .time small { display: block; font-size: .72rem; color: var(--muted); font-weight: 400; }
+  .timeline h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
+  .timeline p { margin: 2px 0 0; font-size: .88rem; color: var(--muted); }
+  .tag-new { display: inline-block; font-size: .65rem; font-weight: 700; color: #fff; background: var(--pink); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
 
-  /* ---------- 特長 ---------- */
-  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-  .feature .num { font-size: 34px; font-weight: 800; color: var(--accent); line-height: 1.1; }
-  .feature .num small { font-size: 16px; margin-left: 2px; }
-  .feature h3 { font-size: 18px; margin: 8px 0 6px; }
-  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+  /* ---- Reasons ---- */
+  .reasons { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 600px) { .reasons { grid-template-columns: 1fr 1fr; } }
+  .reason { background: #fff; border-radius: var(--radius); padding: 18px; border: 1px solid var(--line); }
+  .reason h3 { margin: 0 0 4px; font-size: 1rem; }
+  .reason h3::before { content: "✓"; color: var(--pink); margin-right: 8px; }
+  .reason p { margin: 0; font-size: .9rem; color: var(--muted); }
 
-  /* ---------- 通知の種類 ---------- */
-  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .type { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
-  .type b { display: block; font-size: 16px; }
-  .type span { color: var(--muted); font-size: 14px; }
-  .type.hot { border-color: rgba(255,90,110,.55); background: linear-gradient(180deg, rgba(255,90,110,.10), var(--surface)); }
-  .type.hot b { color: var(--hot); }
-
-  .sample { margin-top: 28px; background: #313338; border-radius: var(--radius); padding: 18px 20px; font-size: 15px; display: flex; gap: 14px; max-width: 520px; }
-  .sample .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); flex: none; display: grid; place-items: center; }
-  .sample .avatar svg { width: 24px; height: 24px; }
-  .sample .name { font-weight: 700; }
-  .sample .name small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
-  .sample .mention { background: rgba(88,101,242,.3); color: #c9cdfb; border-radius: 4px; padding: 0 3px; }
-  .sample pre { margin: 2px 0 0; font: inherit; white-space: pre-wrap; }
-
-  /* ---------- 登録の手順 ---------- */
-  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; counter-reset: step; }
-  .steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 22px 22px 76px; position: relative; }
+  /* ---- Steps ---- */
+  .alt { background: #fff; }
+  .steps { list-style: none; padding: 0; margin: 0 0 32px; counter-reset: step; display: grid; gap: 16px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
   .steps li::before {
-    content: counter(step); position: absolute; left: 22px; top: 22px;
-    width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff;
-    display: grid; place-items: center; font-weight: 800;
+    content: counter(step); width: 40px; height: 40px; border-radius: 50%;
+    background: var(--pink); color: #fff; font-weight: 700; display: grid; place-items: center;
   }
-  .steps h3 { font-size: 18px; margin-bottom: 4px; }
-  .steps p { margin: 0; color: var(--muted); font-size: 15px; }
-  .steps .path { display: inline-block; background: var(--surface-2); border-radius: 6px; padding: 1px 8px; color: var(--text); font-size: 14px; margin-top: 6px; }
-  .tip { margin-top: 20px; padding: 16px 20px; border-left: 3px solid var(--ok); background: rgba(60,207,145,.08); border-radius: 0 10px 10px 0; font-size: 15px; }
+  .steps h3 { margin: 6px 0 2px; font-size: 1rem; }
+  .steps p { margin: 0; font-size: .9rem; color: var(--muted); }
 
-  /* ---------- FAQ ---------- */
-  details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 20px; margin-bottom: 10px; }
-  summary { cursor: pointer; padding: 18px 0; font-weight: 700; list-style: none; position: relative; padding-right: 28px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; position: absolute; right: 0; top: 14px; font-size: 22px; color: var(--muted); transition: transform .2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+  /* ---- Join: tabs ---- */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--pink-soft); border-radius: 999px; padding: 5px; margin: 0 0 20px; }
+  .tabs button {
+    border: 0; border-radius: 999px; padding: 10px 8px; font: inherit; font-weight: 700; font-size: .92rem;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: #fff; color: var(--pink-dark); box-shadow: 0 2px 8px rgba(232,62,120,.18); }
+  .panel[hidden] { display: none; }
+  .notice { background: var(--pink-bg); border-left: 4px solid var(--pink); border-radius: 8px; padding: 12px 14px; font-size: .9rem; margin: 0 0 20px; }
+  .notice b { display: block; color: var(--pink-dark); }
+  .steps p + p { margin-top: 6px; }
+  .steps .small { font-size: .8rem; }
+  .steps .path { background: var(--pink-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; color: var(--ink); font-size: .88rem; line-height: 1.7; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cta.cta-sm { width: auto; margin: 0; padding: 10px 18px; font-size: .92rem; box-shadow: none; }
+  .copy { border: 1px solid var(--pink); background: #fff; color: var(--pink-dark); border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+  .box { background: var(--pink-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 16px; }
+  .box h3 { margin: 0 0 8px; font-size: 1rem; }
+  .mini { margin: 0; padding-left: 1.4em; font-size: .9rem; }
+  .mini li + li { margin-top: 6px; }
+  .trouble { margin: 0; font-size: .9rem; }
+  .trouble dt { font-weight: 700; }
+  .trouble dt::before { content: "・"; }
+  .trouble dd { margin: 0 0 10px 1em; color: var(--muted); }
+  .trouble dd::before { content: "→ "; color: var(--pink); }
+  .trouble [hidden] { display: none; }
 
-  /* ---------- 最後のCTA ---------- */
-  .final { text-align: center; }
-  .final h2 { margin-bottom: 16px; }
-  .final p { color: var(--muted); margin: 0 0 28px; }
+  /* ---- FAQ ---- */
+  .faq { margin: 0; display: grid; gap: 10px; }
+  .faq-item { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .faq dt { font-weight: 700; }
+  .faq dt::before { content: "Q."; color: var(--pink); margin-right: 6px; }
+  .faq dd { margin: 6px 0 0; font-size: .9rem; color: var(--muted); }
+  .faq dd::before { content: "A."; color: var(--pink); font-weight: 700; margin-right: 6px; }
 
-  footer { border-top: 1px solid var(--line); padding: 32px 0 100px; color: var(--muted); font-size: 12px; text-align: center; }
-  footer p { margin: 4px 0; }
+  /* ---- Footer ---- */
+  footer { background: #3a2a30; color: #d9c9cf; font-size: .8rem; padding: 32px 0 96px; }
+  footer p { margin: 0 0 8px; }
 
-  /* スマホで下に固定する登録ボタン */
+  /* ---- Sticky CTA (mobile) ---- */
   .sticky {
-    position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    background: rgba(15,17,21,.92); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
-    display: none; z-index: 10; transform: translateY(100%); transition: transform .25s;
+    position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,246,249,.96); border-top: 1px solid var(--line);
+    transform: translateY(110%); transition: transform .25s; z-index: 10;
   }
   .sticky.show { transform: none; }
-  .sticky .btn { width: 100%; }
+  .sticky .cta { padding: 12px 20px; font-size: 1rem; }
 
-  /* ---------- 年齢確認 ---------- */
+  /* ---- Age gate ---- */
   .gate {
-    position: fixed; inset: 0; z-index: 100; background: rgba(8,9,12,.97);
+    position: fixed; inset: 0; z-index: 100; background: rgba(58,42,48,.92);
     display: grid; place-items: center; padding: 20px;
   }
   .gate[hidden] { display: none; }
-  .gate-box { max-width: 420px; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; text-align: center; }
-  .gate-box .age { display: inline-block; border: 2px solid var(--hot); color: var(--hot); font-weight: 800; border-radius: 50%; width: 64px; height: 64px; line-height: 60px; font-size: 22px; margin-bottom: 16px; }
-  .gate-box h2 { font-size: 20px; }
-  .gate-box p { color: var(--muted); font-size: 14px; margin: 12px 0 24px; }
-  .gate-box .btn { width: 100%; margin-bottom: 10px; }
+  .gate-box { background: #fff; border-radius: 18px; padding: 28px 24px; max-width: 380px; text-align: center; }
+  .gate-box h2 { font-size: 1.2rem; }
+  .gate-box p { font-size: .9rem; color: var(--muted); margin: 0 0 20px; }
+  .gate-box button {
+    display: block; width: 100%; border: 0; border-radius: 999px; padding: 14px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .gate-yes { background: var(--pink); color: #fff; margin-bottom: 10px; }
+  .gate-no { background: #eee; color: var(--muted); }
+  .gate-out { display: none; }
+  .gate.denied .gate-in { display: none; }
+  .gate.denied .gate-out { display: block; }
 
-  @media (max-width: 760px) {
-    section { padding: 56px 0; }
-    .hero { padding-top: 32px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
-    .hero .btn { width: 100%; }
-    .pain, .features, .types { grid-template-columns: 1fr; }
-    .types { grid-template-columns: repeat(2, 1fr); }
-    .steps li { padding-left: 70px; }
-    .sticky { display: block; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
-<!-- 年齢確認 -->
+<!-- 年齢確認（同じタブでは一度だけ） -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="gate-box">
-    <div class="age">18+</div>
-    <h2 id="gate-title">18歳以上の方を対象としたページです</h2>
-    <p>このページは成人向け店舗の出勤情報に関する案内です。<br>18歳未満の方はご覧いただけません。</p>
-    <button class="btn" id="gate-yes" type="button">18歳以上です</button>
-    <a class="btn btn-ghost" href="https://www.google.com/">18歳未満です</a>
+    <div class="gate-in">
+      <h2 id="gate-title">年齢確認</h2>
+      <p>このページは成人向け店舗の情報を扱います。<br>18歳以上の方のみご覧いただけます。</p>
+      <button type="button" class="gate-yes" id="gate-yes">18歳以上です</button>
+      <button type="button" class="gate-no" id="gate-no">18歳未満です</button>
+    </div>
+    <div class="gate-out">
+      <h2>ご覧いただけません</h2>
+      <p>このページは18歳以上の方のみを対象としています。</p>
+    </div>
   </div>
 </div>
 
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">非公式 ・ 無料 ・ 読むだけ</span>
+    <h1><span class="nb">出勤・</span><span class="nb">SOLD OUT・</span><span class="nb">ランキングを</span><br><span class="nb">Discord の通知で</span><span class="nb">受け取る</span></h1>
+    <p>公式サイトや X を見に行かなくても、<br>更新があればスマホに届きます。</p>
+    <ul class="points">
+      <li>出勤予定</li><li>SOLD OUT</li><li>新人</li><li>ランキング</li>
+    </ul>
+
+    <div class="push" aria-hidden="true">
+      <div class="push-icon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.9-9.5-3.5-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg></div>
+      <div><b>#ビギ情報</b> <small>・ 今</small><br>@更新通知 18:00時点で 8名 がSOLD OUT…</div>
+    </div>
+
+    <a class="cta js-invite" href="#join" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.9-9.5-3.5-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+      Discord で参加する（無料）
+    </a>
+    <p class="cta-note">参加すると、すぐ次の更新から届きます</p>
+  </div>
+</header>
+
 <main>
-  <!-- ヒーロー -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <div class="badges">
-          <span class="badge">登録無料</span>
-          <span class="badge">3分ごとに確認</span>
-          <span class="badge">いつでも退会OK</span>
-        </div>
-        <h1><em>キャンセル</em>が出たら、<br>スマホがすぐ鳴る。</h1>
-        <p class="sub"><span data-store>ビギナーズ神戸</span>の出勤表を3分ごとにチェック。<br>キャンセルや急遽出勤を、Discordのプッシュ通知でお知らせします。</p>
-        <a class="btn js-invite" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
-          Discordで無料登録する
-        </a>
-        <p class="note">Discordのアカウント（無料）が必要です。登録は1分ほどで終わります。</p>
-      </div>
-
-      <div class="phone" aria-label="スマホに届く通知の見本">
-        <div class="clock">12:34</div>
-        <div class="push">
-          <div class="push-head"><span class="push-icon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7Z"/></svg></span><span>Discord</span><span>今</span></div>
-          <b>【キャンセル発生】</b>
-          12/24(木) ◯◯<br>出勤 12:00～20:00
-        </div>
-        <div class="push">
-          <div class="push-head"><span class="push-icon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7Z"/></svg></span><span>Discord</span><span>3分前</span></div>
-          <b>【出勤変更】</b>
-          12/24(木) △△ 急遽出勤 18:00～23:50
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 悩み -->
+  <!-- 届く内容 -->
   <section>
     <div class="wrap">
-      <p class="eyebrow">こんな経験、ありませんか？</p>
-      <h2>キャンセル枠は、気づいたときにはもう埋まっている。</h2>
-      <p class="lead">人気のキャストほど、空いた枠はすぐに埋まります。</p>
-      <div class="pain">
-        <div>出勤表を何度も見に行くのが面倒</div>
-        <div>Xの投稿に気づいたときには、もう予約が埋まっていた</div>
-        <div>急遽出勤を知ったのは、終わった後だった</div>
+      <h2>こんな通知が届きます</h2>
+      <p class="lead">情報は自動で集めて、決まった時刻に投稿します。</p>
+
+      <div class="mock" aria-label="Discord の投稿の例">
+        <div class="mock-head"># ビギ情報</div>
+        <div class="msg">
+          <div class="avatar">ビ</div>
+          <div>
+            <div class="msg-name">ビギ情報<span class="bot-tag">APP</span><small>今日 18:00</small></div>
+            <div><span class="mention">@更新通知</span></div>
+            <div>12/25(金) 18:00時点で 8名 がSOLD OUT（出勤予定 59名）</div>
+            <div class="attach" aria-hidden="true">
+              <div class="attach-head">12/25(金) SOLD OUT<span>予約開始 17:00 ／ 18:00 時点 8名</span></div>
+              <div class="attach-row"><b>受付開始前</b>○○○</div>
+              <div class="attach-row"><b>17:02</b>○○○</div>
+              <div class="attach-row"><b>17:08</b>○○○</div>
+              <div class="attach-row"><b>17:09</b>○○○</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p class="answer">その「見逃し」を、<span>プッシュ通知</span>でなくします。</p>
+      <p class="cta-note">※ 画面はイメージです</p>
     </div>
   </section>
 
-  <!-- 特長 -->
+  <!-- タイムライン -->
+  <section class="alt">
+    <div class="wrap">
+      <h2>1日の通知スケジュール</h2>
+      <p class="lead">更新がない回は投稿しないので、通知が多すぎることはありません。</p>
+      <ul class="timeline">
+        <li><div class="time">7:00<small>毎日</small></div><div><h3>出勤予定</h3><p>3日後・4日後の出勤一覧を画像で。人数もひと目で分かります。</p></div></li>
+        <li><div class="time">8・14・20時<small>新人がいるとき</small></div><div><h3>新人のお知らせ</h3><p>新しく入店した子を、見つけた回にお知らせします。</p></div></li>
+        <li><div class="time">9・12・18・22時<small>出演があるとき</small></div><div><h3>ホールガール</h3><p>公式 X と写メ日記から出演の情報を拾ってお知らせ。日程が変わったときも届きます。</p></div></li>
+        <li><div class="time">11:00<small>変動があるとき</small></div><div><h3>公式ランキングの変動<span class="tag-new">NEW</span></h3><p>指名・リピート率・新人ランキングを前回と比べて、↑↓や NEW が分かる画像で。</p></div></li>
+        <li><div class="time">18:00<small>毎日</small></div><div><h3>SOLD OUT 一覧<span class="tag-new">NEW</span></h3><p>予約開始から何分で埋まったかを1分ごとに記録。受付開始前から埋まっている子も分かります。</p></div></li>
+        <li><div class="time">19:00<small>土曜</small></div><div><h3>週間 写メ日記ランキング<span class="tag-new">NEW</span></h3><p>直近7日間の写メ日記の投稿数ランキング。</p></div></li>
+        <li><div class="time">10:00<small>毎月1日以降</small></div><div><h3>月間まとめ</h3><p>前月の入店・退店と、写メ日記ランキング。</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- なぜ Discord -->
   <section>
     <div class="wrap">
-      <p class="eyebrow">特長</p>
-      <h2>見張るのは、こちらでやります。</h2>
-      <p class="lead">あなたは通知が来るのを待つだけです。</p>
-      <div class="features">
-        <div class="feature">
-          <div class="num">3<small>分ごと</small></div>
-          <h3>出勤表を自動でチェック</h3>
-          <p>5:00～翌2:00のあいだ、3分おきに出勤表を確認。変化があればすぐにお知らせします。</p>
-        </div>
-        <div class="feature">
-          <div class="num">4<small>日分</small></div>
-          <h3>当日から3日後まで</h3>
-          <p>今日だけでなく、数日先のキャンセルや出勤追加もまとめて追いかけます。</p>
-        </div>
-        <div class="feature">
-          <div class="num">0<small>円</small></div>
-          <h3>登録も利用も無料</h3>
-          <p>Discordのアカウントがあれば、誰でも無料で使えます。抜けるのもワンタップです。</p>
-        </div>
-        <div class="feature">
-          <div class="num">🌙</div>
-          <h3>早朝は鳴らしません</h3>
-          <p>深夜2:00～5:00の変更は朝5:00にまとめて届きます。このときは通知音を鳴らさないので、寝ている間に起こされません。</p>
-        </div>
+      <h2>Discord で受け取るメリット</h2>
+      <p class="lead">X のタイムラインで流れて見逃す、がなくなります。</p>
+      <div class="reasons">
+        <div class="reason"><h3>プッシュ通知で届く</h3><p>更新のたびにスマホに通知。本文が通知に出るので、開かなくても要点が分かります。</p></div>
+        <div class="reason"><h3>あとから見返せる</h3><p>1つのチャンネルにまとまっているので、過去の出勤や SOLD OUT もさかのぼれます。</p></div>
+        <div class="reason"><h3>読むだけでOK</h3><p>書き込みや自己紹介は不要。ほかの参加者とやり取りする必要もありません。</p></div>
+        <div class="reason"><h3>無料・いつでも退出</h3><p>料金はかかりません。不要になったらサーバーから抜けるだけです。</p></div>
       </div>
     </div>
   </section>
 
-  <!-- 通知の種類 -->
-  <section>
+  <!-- 参加方法 -->
+  <section class="alt" id="join">
     <div class="wrap">
-      <p class="eyebrow">届く通知</p>
-      <h2>6種類の変化をお知らせします</h2>
-      <p class="lead">出勤時間が短くなっただけ、といった予約に関係しにくい変化は通知しません。</p>
-      <div class="types">
-        <div class="type hot"><b>キャンセル発生</b><span>予約に空きが出た</span></div>
-        <div class="type"><b>急遽出勤</b><span>予定外の出勤が決まった</span></div>
-        <div class="type"><b>出勤追加</b><span>出勤表に新しく加わった</span></div>
-        <div class="type"><b>出勤延長</b><span>終わりの時間が延びた</span></div>
-        <div class="type"><b>時間変更</b><span>出勤時間が前後にずれた</span></div>
-        <div class="type"><b>お休み</b><span>予定していた出勤がなくなった</span></div>
+      <h2>Discord への参加方法</h2>
+      <p class="lead">※18歳以上の方のみ参加できます</p>
+
+      <div class="tabs" role="tablist" aria-label="お使いの端末">
+        <button type="button" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="true">iPhone の方</button>
+        <button type="button" role="tab" id="tab-other" aria-controls="panel-other" aria-selected="false">Android・パソコンの方</button>
       </div>
 
-      <div class="sample" aria-label="Discordに届く投稿の見本">
-        <div class="avatar"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7v4l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7Zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3Z"/></svg></div>
-        <div>
-          <div class="name">出勤変更通知<small>今日 12:34</small></div>
-          <pre><span class="mention">@出勤変更通知</span>
-【キャンセル発生】
-12/24(木) ◯◯
-出勤 12:00～20:00
-次回のご案内 15:30～
-※12/24 12:34時点</pre>
+      <!-- iPhone -->
+      <div class="panel" role="tabpanel" id="panel-ios" aria-labelledby="tab-ios">
+        <div class="notice">
+          <b>最初に1回だけ</b>
+          iPhone の Discord アプリは、最初の状態のままでは、このサーバーに参加できません（Apple のルールによるものです）。次の順番で進めてください。
         </div>
+        <ol class="steps">
+          <li><div>
+            <h3>ブラウザで参加する</h3>
+            <p>招待リンクを、アプリではなく <b>Safari</b> で開きます。Discord にログインして「招待を受ける」を押します。</p>
+            <p class="small">※アプリが開いてしまう場合は、下のボタンを長押しして「新規タブで開く」を選んでください。リンクをコピーして Safari のアドレス欄に貼り付けても開けます。</p>
+            <div class="btn-row">
+              <a class="cta cta-sm js-invite" href="#join" rel="noopener">招待リンクを開く</a>
+              <button type="button" class="copy" id="copy-invite">リンクをコピー</button>
+            </div>
+          </div></li>
+          <li><div>
+            <h3>ブラウザで設定を変える</h3>
+            <p>同じ Safari の画面で、</p>
+            <p class="path">左下の歯車マーク（ユーザー設定）<br>→「コンテンツ＆ソーシャル」<br>→「iOSで年齢制限のあるサーバーへのアクセスを許可する」をオン</p>
+            <p class="small">※年齢の確認を求められたら、画面の案内に従ってください</p>
+          </div></li>
+          <li><div>
+            <h3>アプリを開き直す</h3>
+            <p>iPhone の Discord アプリを一度<b>完全に閉じてから</b>、開き直します。サーバーが表示されれば完了です。</p>
+          </div></li>
+        </ol>
       </div>
-    </div>
-  </section>
 
-  <!-- 登録の手順 -->
-  <section id="howto">
-    <div class="wrap">
-      <p class="eyebrow">登録の手順</p>
-      <h2>3ステップ、1分で完了</h2>
-      <p class="lead">スマホのDiscordアプリでの手順です。</p>
-      <ol class="steps">
-        <li>
-          <h3>招待リンクからサーバーに参加</h3>
-          <p>このページのボタンを押し、「招待を受ける」を選びます。Discordのアカウントがない方は、ここで無料で作れます。</p>
-        </li>
-        <li>
-          <h3>チャンネルを開いて年齢を確認</h3>
-          <p>「#出勤変更通知」を開き、18歳以上であることを確認する画面で「続ける」を押します。</p>
-        </li>
-        <li>
-          <h3>通知をオンにする</h3>
-          <p>スマホの設定でDiscordの通知を許可し、サーバーの通知を「@mentionsのみ」以上にします。</p>
-          <span class="path">サーバー名を長押し → 通知 → @mentionsのみ</span>
-        </li>
-      </ol>
-      <div class="tip">✅ これで準備完了です。キャンセルが出たら、スマホに通知が届きます。</div>
+      <!-- Android・PC -->
+      <div class="panel" role="tabpanel" id="panel-other" aria-labelledby="tab-other" hidden>
+        <ol class="steps">
+          <li><div>
+            <h3>招待リンクを開く</h3>
+            <p>下のボタンから招待リンクを開いて「招待を受ける」を押すだけで参加できます。</p>
+            <p class="small">※年齢の確認を求められたら、画面の案内に従ってください</p>
+            <div class="btn-row">
+              <a class="cta cta-sm js-invite" href="#join" rel="noopener">招待リンクを開く</a>
+            </div>
+          </div></li>
+        </ol>
+      </div>
+
+      <!-- 通知（全員） -->
+      <div class="box">
+        <h3>通知を受け取る設定（全員）</h3>
+        <ol class="mini">
+          <li>スマホの設定で、Discord の通知を「許可」にする</li>
+          <li>Discord でサーバーのアイコンを長押し（パソコンは右クリック）<br>→「通知設定」を「@mentionsのみ」か「すべてのメッセージ」にする</li>
+        </ol>
+      </div>
+
+      <!-- うまくいかないとき -->
+      <div class="box">
+        <h3>うまくいかないとき</h3>
+        <dl class="trouble">
+          <dt class="ios-only">「このサーバーはiOSでは利用できません」と出る</dt>
+          <dd class="ios-only">iPhone の手順②の設定がオフのままです。ブラウザで設定を確かめてください。</dd>
+          <dt>招待リンクが無効と出る</dt>
+          <dd>リンクの期限が切れています。お手数ですが、X の DM でご連絡ください。</dd>
+        </dl>
+      </div>
     </div>
   </section>
 
   <!-- FAQ -->
   <section>
     <div class="wrap">
-      <p class="eyebrow">よくある質問</p>
       <h2>FAQ</h2>
-      <details>
-        <summary>本当に無料ですか？</summary>
-        <p>はい、無料です。料金をいただくことはありません。</p>
-      </details>
-      <details>
-        <summary>ほかの参加者に、自分が参加していることは分かりますか？</summary>
-        <p>サーバーのメンバー一覧には、Discordのユーザー名が表示されます。気になる方は、本名と関係のないユーザー名にするか、このサーバーだけで使う「サーバープロフィール」でニックネームを変えてください。</p>
-      </details>
-      <details>
-        <summary>通知が多すぎませんか？</summary>
-        <p>同じ内容は60分以内に何度も送りません。出勤時間が短くなっただけ、といった変化も通知しません。それでも多いと感じたら、チャンネルごとに通知をオフにすることもできます。</p>
-      </details>
-      <details>
-        <summary>通知が届きません</summary>
-        <p>スマホの設定でDiscordの通知が許可されているか、サーバーの通知が「通知しない」になっていないかを確認してください。おやすみモード（集中モード）中は届きません。</p>
-      </details>
-      <details>
-        <summary>予約もDiscordでできますか？</summary>
-        <p>いいえ。このサーバーは出勤の変化をお知らせするだけです。予約はお店の公式サイトや電話からお願いします。</p>
-      </details>
-      <details>
-        <summary>やめたいときは？</summary>
-        <p>サーバー名を長押しして「サーバーから脱退」を選ぶだけです。手続きは必要ありません。</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- 最後のCTA -->
-  <section class="final">
-    <div class="wrap">
-      <h2>次のキャンセルを、<br>いちばんに知る。</h2>
-      <p>登録無料。いつでもやめられます。</p>
-      <a class="btn js-invite" href="#" target="_blank" rel="noopener">Discordで無料登録する</a>
+      <p class="lead">よくある質問</p>
+      <dl class="faq">
+        <div class="faq-item"><dt>お店の公式ですか？</dt><dd>いいえ、個人が運営する非公式の情報サーバーです。お店とは関係ありません。ご予約やお問い合わせは公式サイトからお願いします。</dd></div>
+        <div class="faq-item"><dt>お金はかかりますか？</dt><dd>かかりません。Discord も無料で使えます。</dd></div>
+        <div class="faq-item"><dt>ほかの参加者に自分のことが知られますか？</dt><dd>メンバー一覧に Discord の表示名が出ます。気になる方は、このサーバー専用のニックネームに変えられます（サーバー名をタップ →「プロフィールを編集」）。</dd></div>
+        <div class="faq-item"><dt>通知が来ません</dt><dd>スマホの設定で Discord の通知が「許可」になっているか、サーバーの「通知設定」が「@mentionsのみ」か「すべてのメッセージ」になっているかをご確認ください。</dd></div>
+        <div class="faq-item"><dt>情報は正確ですか？</dt><dd>公式サイトと公式 X から自動で集めていますが、取得のタイミングによってずれることがあります。最新・正確な情報は公式サイトでご確認ください。</dd></div>
+        <div class="faq-item"><dt>やめたいときは？</dt><dd>サーバー名をタップして「サーバーから脱退」を選ぶだけです。</dd></div>
+      </dl>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>本サービスは、店舗の許可を得て運営している非公式の通知サービスです。</p>
-    <p>出勤情報は自動で取得しているため、実際と異なる場合があります。最新の情報は店舗の公式サイトでご確認ください。</p>
-    <p>18歳未満の方の利用はお断りしています。</p>
+    <p><b>ビギ情報</b>（非公式）</p>
+    <p>当サーバーは個人が運営する非公式の情報サーバーで、店舗・運営会社とは一切関係ありません。掲載している情報の正確さは保証しません。</p>
+    <p>18歳未満の方の参加はお断りしています。</p>
   </div>
 </footer>
 
 <div class="sticky" id="sticky">
-  <a class="btn js-invite" href="#" target="_blank" rel="noopener">Discordで無料登録する</a>
+  <a class="cta js-invite" href="#join" rel="noopener">Discord で参加する（無料）</a>
 </div>
 
 <script>
-  // ===== ここだけ書き換える =====
-  // Discordの招待リンク。サーバー設定 →「招待」で発行したものを貼る
+  // ===== 設定: Discord の招待リンクをここに入れる =====
   const INVITE_URL = 'https://discord.gg/XXXXXXXX';
-  // ============================
+  // ===================================================
 
-  document.querySelectorAll('.js-invite').forEach(function (a) { a.href = INVITE_URL; });
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 
-  // 年齢確認。一度「18歳以上です」を押したら、このブラウザでは30日間出さない
-  const GATE_KEY = 'age_ok_until';
-  const gate = document.getElementById('gate');
-  if (Number(localStorage.getItem(GATE_KEY) || 0) > Date.now()) gate.hidden = true;
-  document.getElementById('gate-yes').addEventListener('click', function () {
-    localStorage.setItem(GATE_KEY, String(Date.now() + 30 * 24 * 60 * 60 * 1000));
-    gate.hidden = true;
+  // iPhone は先に手順を読んでもらうため、参加方法の外のボタンは手順へ移るだけにする
+  document.querySelectorAll('.js-invite').forEach(function (a) {
+    if (isIOS && !a.closest('#join')) return;
+    if (INVITE_URL.indexOf('XXXX') === -1) {
+      a.href = INVITE_URL;
+      a.target = '_blank';
+    }
   });
 
-  // ヒーローのボタンが見えなくなったら、画面下に登録ボタンを出す（スマホのみ表示）
+  // 参加方法のタブ。iPhone・iPad 以外で開いたときは Android・パソコンのタブを先に出す
+  const tabs = [document.getElementById('tab-ios'), document.getElementById('tab-other')];
+  function selectTab(tab) {
+    tabs.forEach(function (t) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    // 「うまくいかないとき」の iPhone 向けの項目は、iPhone のタブのときだけ出す
+    const ios = tab === tabs[0];
+    document.querySelectorAll('.ios-only').forEach(function (el) { el.hidden = !ios; });
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { selectTab(t); }); });
+  if (!isIOS) selectTab(tabs[1]);
+
+  // 招待リンクのコピー（Safari のアドレス欄に貼って開けるように）
+  const copyBtn = document.getElementById('copy-invite');
+  copyBtn.addEventListener('click', function () {
+    const done = function () { copyBtn.textContent = 'コピーしました'; setTimeout(function () { copyBtn.textContent = 'リンクをコピー'; }, 2000); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(INVITE_URL).then(done);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = INVITE_URL; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      ta.remove();
+    }
+  });
+
+  // 年齢確認（タブを閉じるまで覚える）
+  const gate = document.getElementById('gate');
+  let passed = false;
+  try { passed = sessionStorage.getItem('ageOk') === '1'; } catch (e) {}
+  if (passed) gate.hidden = true;
+  document.getElementById('gate-yes').addEventListener('click', function () {
+    try { sessionStorage.setItem('ageOk', '1'); } catch (e) {}
+    gate.hidden = true;
+  });
+  document.getElementById('gate-no').addEventListener('click', function () {
+    gate.classList.add('denied');
+  });
+
+  // 1画面目のボタンが見えなくなったら、下に固定ボタンを出す
   const sticky = document.getElementById('sticky');
-  const heroBtn = document.querySelector('.hero .js-invite');
-  new IntersectionObserver(function (entries) {
-    sticky.classList.toggle('show', !entries[0].isIntersecting);
-  }).observe(heroBtn);
+  const heroCta = document.querySelector('.hero .cta');
+  const join = document.getElementById('join');
+  if ('IntersectionObserver' in window) {
+    let heroVisible = true, joinVisible = false;
+    const update = function () { sticky.classList.toggle('show', !heroVisible && !joinVisible); };
+    new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; update(); }).observe(heroCta);
+    new IntersectionObserver(function (e) { joinVisible = e[0].isIntersecting; update(); }).observe(join);
+  }
 </script>
 </body>
 </html>

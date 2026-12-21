@@ -135,32 +135,19 @@
   .steps h3 { margin: 6px 0 2px; font-size: 1rem; }
   .steps p { margin: 0; font-size: .9rem; color: var(--muted); }
 
-  /* ---- Join: tabs ---- */
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--pink-soft); border-radius: 999px; padding: 5px; margin: 0 0 20px; }
-  .tabs button {
-    border: 0; border-radius: 999px; padding: 10px 8px; font: inherit; font-weight: 700; font-size: .92rem;
-    background: transparent; color: var(--muted); cursor: pointer;
-  }
-  .tabs button[aria-selected="true"] { background: #fff; color: var(--pink-dark); box-shadow: 0 2px 8px rgba(232,62,120,.18); }
-  .panel[hidden] { display: none; }
-  .notice { background: var(--pink-bg); border-left: 4px solid var(--pink); border-radius: 8px; padding: 12px 14px; font-size: .9rem; margin: 0 0 20px; }
-  .notice b { display: block; color: var(--pink-dark); }
+  /* ---- Join ---- */
   .steps p + p { margin-top: 6px; }
   .steps .small { font-size: .8rem; }
   .steps .path { background: var(--pink-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; color: var(--ink); font-size: .88rem; line-height: 1.7; }
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .cta.cta-sm { width: auto; margin: 0; padding: 10px 18px; font-size: .92rem; box-shadow: none; }
-  .copy { border: 1px solid var(--pink); background: #fff; color: var(--pink-dark); border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
   .box { background: var(--pink-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-top: 16px; }
   .box h3 { margin: 0 0 8px; font-size: 1rem; }
-  .mini { margin: 0; padding-left: 1.4em; font-size: .9rem; }
-  .mini li + li { margin-top: 6px; }
   .trouble { margin: 0; font-size: .9rem; }
   .trouble dt { font-weight: 700; }
   .trouble dt::before { content: "・"; }
   .trouble dd { margin: 0 0 10px 1em; color: var(--muted); }
   .trouble dd::before { content: "→ "; color: var(--pink); }
-  .trouble [hidden] { display: none; }
 
   /* ---- FAQ ---- */
   .faq { margin: 0; display: grid; gap: 10px; }
@@ -310,71 +297,35 @@
       <h2>Discord への参加方法</h2>
       <p class="lead">※18歳以上の方のみ参加できます</p>
 
-      <div class="tabs" role="tablist" aria-label="お使いの端末">
-        <button type="button" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="true">iPhone の方</button>
-        <button type="button" role="tab" id="tab-other" aria-controls="panel-other" aria-selected="false">Android・パソコンの方</button>
-      </div>
-
-      <!-- iPhone -->
-      <div class="panel" role="tabpanel" id="panel-ios" aria-labelledby="tab-ios">
-        <div class="notice">
-          <b>最初に1回だけ</b>
-          iPhone の Discord アプリは、最初の状態のままでは、このサーバーに参加できません（Apple のルールによるものです）。次の順番で進めてください。
-        </div>
-        <ol class="steps">
-          <li><div>
-            <h3>ブラウザで参加する</h3>
-            <p>招待リンクを、アプリではなく <b>Safari</b> で開きます。Discord にログインして「招待を受ける」を押します。</p>
-            <p class="small">※アプリが開いてしまう場合は、下のボタンを長押しして「新規タブで開く」を選んでください。リンクをコピーして Safari のアドレス欄に貼り付けても開けます。</p>
-            <div class="btn-row">
-              <a class="cta cta-sm js-invite" href="#join" rel="noopener">招待リンクを開く</a>
-              <button type="button" class="copy" id="copy-invite">リンクをコピー</button>
-            </div>
-          </div></li>
-          <li><div>
-            <h3>ブラウザで設定を変える</h3>
-            <p>同じ Safari の画面で、</p>
-            <p class="path">左下の歯車マーク（ユーザー設定）<br>→「コンテンツ＆ソーシャル」<br>→「iOSで年齢制限のあるサーバーへのアクセスを許可する」をオン</p>
-            <p class="small">※年齢の確認を求められたら、画面の案内に従ってください</p>
-          </div></li>
-          <li><div>
-            <h3>アプリを開き直す</h3>
-            <p>iPhone の Discord アプリを一度<b>完全に閉じてから</b>、開き直します。サーバーが表示されれば完了です。</p>
-          </div></li>
-        </ol>
-      </div>
-
-      <!-- Android・PC -->
-      <div class="panel" role="tabpanel" id="panel-other" aria-labelledby="tab-other" hidden>
-        <ol class="steps">
-          <li><div>
-            <h3>招待リンクを開く</h3>
-            <p>下のボタンから招待リンクを開いて「招待を受ける」を押すだけで参加できます。</p>
-            <p class="small">※年齢の確認を求められたら、画面の案内に従ってください</p>
-            <div class="btn-row">
-              <a class="cta cta-sm js-invite" href="#join" rel="noopener">招待リンクを開く</a>
-            </div>
-          </div></li>
-        </ol>
-      </div>
-
-      <!-- 通知（全員） -->
-      <div class="box">
-        <h3>通知を受け取る設定（全員）</h3>
-        <ol class="mini">
-          <li>スマホの設定で、Discord の通知を「許可」にする</li>
-          <li>Discord でサーバーのアイコンを長押し（パソコンは右クリック）<br>→「通知設定」を「@mentionsのみ」か「すべてのメッセージ」にする</li>
-        </ol>
-      </div>
+      <ol class="steps">
+        <li><div>
+          <h3>招待リンクを開く</h3>
+          <p>下のボタンから招待リンクを開きます。スマホでは Discord のアプリが開きます。</p>
+          <p class="small">※Discord のアカウントがない方は、ここで無料で作れます</p>
+          <div class="btn-row">
+            <a class="cta cta-sm js-invite" href="#join" rel="noopener">招待リンクを開く</a>
+          </div>
+        </div></li>
+        <li><div>
+          <h3>「招待を受ける」を押す</h3>
+          <p>サーバーに参加すると「#ビギ情報」チャンネルが表示されます。</p>
+        </div></li>
+        <li><div>
+          <h3>通知をオンにする</h3>
+          <p>スマホの設定で、Discord の通知を「許可」にします。そのうえで、</p>
+          <p class="path">サーバーのアイコンを長押し（パソコンは右クリック）<br>→「通知設定」を「@mentionsのみ」か「すべてのメッセージ」にする</p>
+          <p class="small">※これで準備完了です。次の更新から通知が届きます</p>
+        </div></li>
+      </ol>
 
       <!-- うまくいかないとき -->
       <div class="box">
         <h3>うまくいかないとき</h3>
         <dl class="trouble">
-          <dt class="ios-only">「このサーバーはiOSでは利用できません」と出る</dt>
-          <dd class="ios-only">iPhone の手順②の設定がオフのままです。ブラウザで設定を確かめてください。</dd>
           <dt>招待リンクが無効と出る</dt>
           <dd>リンクの期限が切れています。お手数ですが、X の DM でご連絡ください。</dd>
+          <dt>通知が来ない</dt>
+          <dd>集中モード（おやすみモード）中は届きません。上の手順③の設定もご確認ください。</dd>
         </dl>
       </div>
     </div>
@@ -414,44 +365,11 @@
   const INVITE_URL = 'https://discord.gg/TqtJfsY7F4';
   // ===================================================
 
-  const ua = navigator.userAgent;
-  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-
-  // iPhone は先に手順を読んでもらうため、参加方法の外のボタンは手順へ移るだけにする
+  // 参加ボタンはすべて招待リンクを開く（リンクが未設定のときは参加方法へ移るだけ）
   document.querySelectorAll('.js-invite').forEach(function (a) {
-    if (isIOS && !a.closest('#join')) return;
     if (INVITE_URL.indexOf('XXXX') === -1) {
       a.href = INVITE_URL;
       a.target = '_blank';
-    }
-  });
-
-  // 参加方法のタブ。iPhone・iPad 以外で開いたときは Android・パソコンのタブを先に出す
-  const tabs = [document.getElementById('tab-ios'), document.getElementById('tab-other')];
-  function selectTab(tab) {
-    tabs.forEach(function (t) {
-      const on = t === tab;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    });
-    // 「うまくいかないとき」の iPhone 向けの項目は、iPhone のタブのときだけ出す
-    const ios = tab === tabs[0];
-    document.querySelectorAll('.ios-only').forEach(function (el) { el.hidden = !ios; });
-  }
-  tabs.forEach(function (t) { t.addEventListener('click', function () { selectTab(t); }); });
-  if (!isIOS) selectTab(tabs[1]);
-
-  // 招待リンクのコピー（Safari のアドレス欄に貼って開けるように）
-  const copyBtn = document.getElementById('copy-invite');
-  copyBtn.addEventListener('click', function () {
-    const done = function () { copyBtn.textContent = 'コピーしました'; setTimeout(function () { copyBtn.textContent = 'リンクをコピー'; }, 2000); };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(INVITE_URL).then(done);
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = INVITE_URL; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) {}
-      ta.remove();
     }
   });
 

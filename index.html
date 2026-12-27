@@ -170,44 +170,10 @@
   .sticky.show { transform: none; }
   .sticky .cta { padding: 12px 20px; font-size: 1rem; }
 
-  /* ---- Age gate ---- */
-  .gate {
-    position: fixed; inset: 0; z-index: 100; background: rgba(58,42,48,.92);
-    display: grid; place-items: center; padding: 20px;
-  }
-  .gate[hidden] { display: none; }
-  .gate-box { background: #fff; border-radius: 18px; padding: 28px 24px; max-width: 380px; text-align: center; }
-  .gate-box h2 { font-size: 1.2rem; }
-  .gate-box p { font-size: .9rem; color: var(--muted); margin: 0 0 20px; }
-  .gate-box button {
-    display: block; width: 100%; border: 0; border-radius: 999px; padding: 14px; font: inherit; font-weight: 700; cursor: pointer;
-  }
-  .gate-yes { background: var(--pink); color: #fff; margin-bottom: 10px; }
-  .gate-no { background: #eee; color: var(--muted); }
-  .gate-out { display: none; }
-  .gate.denied .gate-in { display: none; }
-  .gate.denied .gate-out { display: block; }
-
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-
-<!-- 年齢確認（同じタブでは一度だけ） -->
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-  <div class="gate-box">
-    <div class="gate-in">
-      <h2 id="gate-title">年齢確認</h2>
-      <p>このページは成人向け店舗の情報を扱います。<br>18歳以上の方のみご覧いただけます。</p>
-      <button type="button" class="gate-yes" id="gate-yes">18歳以上です</button>
-      <button type="button" class="gate-no" id="gate-no">18歳未満です</button>
-    </div>
-    <div class="gate-out">
-      <h2>ご覧いただけません</h2>
-      <p>このページは18歳以上の方のみを対象としています。</p>
-    </div>
-  </div>
-</div>
 
 <header class="hero">
   <div class="wrap">
@@ -369,19 +335,6 @@
       a.href = INVITE_URL;
       a.target = '_blank';
     }
-  });
-
-  // 年齢確認（タブを閉じるまで覚える）
-  const gate = document.getElementById('gate');
-  let passed = false;
-  try { passed = sessionStorage.getItem('ageOk') === '1'; } catch (e) {}
-  if (passed) gate.hidden = true;
-  document.getElementById('gate-yes').addEventListener('click', function () {
-    try { sessionStorage.setItem('ageOk', '1'); } catch (e) {}
-    gate.hidden = true;
-  });
-  document.getElementById('gate-no').addEventListener('click', function () {
-    gate.classList.add('denied');
   });
 
   // 1画面目のボタンが見えなくなったら、下に固定ボタンを出す
